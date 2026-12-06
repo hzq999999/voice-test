@@ -23,7 +23,7 @@
   <div id="log"></div>
 
   <script>
-    // ====== Ìæ»»³ÉÄã×Ô¼ºµÄ Supabase ÏîÄ¿ĞÅÏ¢ ======
+    // ====== æ›¿æ¢æˆä½ è‡ªå·±çš„ Supabase é¡¹ç›®ä¿¡æ¯ ======
     const SUPABASE_URL = 'https://myijbnwlxbpsnudbkhpp.supabase.co/rest/v1/
 ';
     const SUPABASE_ANON_KEY = 'sb_publishable_W9Um6rOVPF3o13C_PmgNvw_LuWTtRNB
@@ -50,14 +50,14 @@
       statusEl.textContent = msg;
     }
 
-    // ³õÊ¼»¯ Opus Â¼ÒôÆ÷£º16kHz µ¥ÉùµÀ£¬24 kbps
+    // åˆå§‹åŒ– Opus å½•éŸ³å™¨ï¼š16kHz å•å£°é“ï¼Œ24 kbps
     function createRecorder() {
       return new Recorder({
         encoderPath: 'https://cdn.jsdelivr.net/npm/opus-recorder@8/dist/encoderWorker.min.js',
-        numberOfChannels: 1,        // µ¥ÉùµÀ
-        encoderSampleRate: 16000,   // 16 kHz ²ÉÑùÂÊ
+        numberOfChannels: 1,        // å•å£°é“
+        encoderSampleRate: 16000,   // 16 kHz é‡‡æ ·ç‡
         encoderBitRate: 24000,      // 24 kbps
-        encoderApplication: 2048,   // ÓïÒôÓÅ»¯Ä£Ê½
+        encoderApplication: 2048,   // è¯­éŸ³ä¼˜åŒ–æ¨¡å¼
         streamPages: true,
       });
     }
@@ -65,15 +65,15 @@
     startBtn.onclick = async () => {
       try {
         setStatus('Requesting microphone...');
-        // ÇëÇóÂó¿Ë·çÈ¨ÏŞ£¨Â¼ÒôÆ÷ÄÚ²¿Ò²»áÇëÇó£¬µ«ÕâÀïÌáÇ°´¥·¢ÒÔ»ñµÃ¸üÇåÎúµÄ´íÎó£©
+        // è¯·æ±‚éº¦å…‹é£æƒé™ï¼ˆå½•éŸ³å™¨å†…éƒ¨ä¹Ÿä¼šè¯·æ±‚ï¼Œä½†è¿™é‡Œæå‰è§¦å‘ä»¥è·å¾—æ›´æ¸…æ™°çš„é”™è¯¯ï¼‰
         await navigator.mediaDevices.getUserMedia({ audio: true });
 
         recorder = createRecorder();
 
         recorder.ondataavailable = (typedArray) => {
-          // ÊÕ¼¯±àÂëºóµÄ Opus Êı¾İ
+          // æ”¶é›†ç¼–ç åçš„ Opus æ•°æ®
           const blob = new Blob([typedArray], { type: 'audio/ogg; codecs=opus' });
-          // Èç¹ûÉĞÎ´´´½¨ Blob£¬Ôò´´½¨£»·ñÔòÆ´½Ó£¨streamPages Ä£Ê½ÏÂ»á¶à´Î´¥·¢£©
+          // å¦‚æœå°šæœªåˆ›å»º Blobï¼Œåˆ™åˆ›å»ºï¼›å¦åˆ™æ‹¼æ¥ï¼ˆstreamPages æ¨¡å¼ä¸‹ä¼šå¤šæ¬¡è§¦å‘ï¼‰
           if (!audioBlob) {
             audioBlob = blob;
           } else {
@@ -118,7 +118,7 @@
         return;
       }
 
-      // Éú³ÉÎ¨Ò»ÎÄ¼şÂ·¾¶
+      // ç”Ÿæˆå”¯ä¸€æ–‡ä»¶è·¯å¾„
       const timestamp = Date.now();
       const random = Math.random().toString(36).substring(2, 8);
       const filePath = `recordings/${timestamp}_${random}.opus`;
@@ -126,7 +126,7 @@
       setStatus('Uploading to Supabase Storage...');
       log('Uploading to: ' + filePath);
 
-      // ÉÏ´«µ½ Storage
+      // ä¸Šä¼ åˆ° Storage
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('voice-messages')
         .upload(filePath, audioBlob, {
@@ -145,7 +145,7 @@
       log('Upload successful. Path: ' + uploadData.path);
       setStatus('Saving record to database...');
 
-      // ½«Â·¾¶Ğ´ÈëÊı¾İ¿â
+      // å°†è·¯å¾„å†™å…¥æ•°æ®åº“
       const { error: dbError } = await supabase
         .from('voice_messages')
         .insert({
@@ -161,7 +161,7 @@
         log('DB record inserted successfully.');
       }
 
-      // ÖØÖÃ×´Ì¬
+      // é‡ç½®çŠ¶æ€
       startBtn.disabled = false;
       audioBlob = null;
       recorder = null;
