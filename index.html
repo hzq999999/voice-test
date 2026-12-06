@@ -23,10 +23,13 @@
   <div id="log"></div>
 
   <script>
-    const SUPABASE_URL = 'https://myijbnwlxbpsnudbkhpp.supabase.co/rest/v1/';
-    const SUPABASE_ANON_KEY = 'sb_publishable_W9Um6rOVPF3o13C_PmgNvw_LuWTtRNB';
+    // 1. 在这里填入你的 Supabase 信息（注意保留单引号）
+    const supabaseUrl = 'https://myijbnwlxbpsnudbkhpp.supabase.co/rest/v1/
+';
+    const supabaseKey = 'sb_publishable_W9Um6rOVPF3o13C_PmgNvw_LuWTtRNB';
 
-    const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // 2. 这里把变量名改成了 db，避免冲突
+    const db = supabase.createClient(supabaseUrl, supabaseKey);
 
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
@@ -112,7 +115,8 @@
       setStatus('Uploading to Supabase Storage...');
       log('Uploading to: ' + filePath);
 
-      const { data: uploadData, error: uploadError } = await supabase.storage
+      // 注意：这里改成了 db.storage
+      const { data: uploadData, error: uploadError } = await db.storage
         .from('voice-messages')
         .upload(filePath, audioBlob, {
           contentType: 'audio/ogg; codecs=opus',
@@ -130,7 +134,8 @@
       log('Upload successful. Path: ' + uploadData.path);
       setStatus('Saving record to database...');
 
-      const { error: dbError } = await supabase
+      // 注意：这里改成了 db.from
+      const { error: dbError } = await db
         .from('voice_messages')
         .insert({
           storage_path: uploadData.path,
