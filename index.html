@@ -23,12 +23,8 @@
   <div id="log"></div>
 
   <script>
-    // ====== 替换成你自己的 Supabase 项目信息 ======
-    const SUPABASE_URL = 'https://myijbnwlxbpsnudbkhpp.supabase.co/rest/v1/
-';
-    const SUPABASE_ANON_KEY = 'sb_publishable_W9Um6rOVPF3o13C_PmgNvw_LuWTtRNB
-';
-    // ================================================
+    const SUPABASE_URL = 'https://myijbnwlxbpsnudbkhpp.supabase.co/rest/v1/';
+    const SUPABASE_ANON_KEY = 'sb_publishable_W9Um6rOVPF3o13C_PmgNvw_LuWTtRNB';
 
     const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -50,30 +46,22 @@
       statusEl.textContent = msg;
     }
 
-    // 初始化 Opus 录音器：16kHz 单声道，24 kbps
-    function createRecorder() {
-      return new Recorder({
-        encoderPath: 'https://cdn.jsdelivr.net/npm/opus-recorder@8/dist/encoderWorker.min.js',
-        numberOfChannels: 1,        // 单声道
-        encoderSampleRate: 16000,   // 16 kHz 采样率
-        encoderBitRate: 24000,      // 24 kbps
-        encoderApplication: 2048,   // 语音优化模式
-        streamPages: true,
-      });
-    }
-
     startBtn.onclick = async () => {
       try {
         setStatus('Requesting microphone...');
-        // 请求麦克风权限（录音器内部也会请求，但这里提前触发以获得更清晰的错误）
         await navigator.mediaDevices.getUserMedia({ audio: true });
 
-        recorder = createRecorder();
+        recorder = new Recorder({
+          encoderPath: 'https://cdn.jsdelivr.net/npm/opus-recorder@8/dist/encoderWorker.min.js',
+          numberOfChannels: 1,
+          encoderSampleRate: 16000,
+          encoderBitRate: 24000,
+          encoderApplication: 2048,
+          streamPages: true,
+        });
 
         recorder.ondataavailable = (typedArray) => {
-          // 收集编码后的 Opus 数据
           const blob = new Blob([typedArray], { type: 'audio/ogg; codecs=opus' });
-          // 如果尚未创建 Blob，则创建；否则拼接（streamPages 模式下会多次触发）
           if (!audioBlob) {
             audioBlob = blob;
           } else {
@@ -103,7 +91,6 @@
 
     stopBtn.onclick = async () => {
       if (!recorder) return;
-
       stopBtn.disabled = true;
       setStatus('Stopping recorder...');
       await recorder.stop();
@@ -118,15 +105,13 @@
         return;
       }
 
-      // 生成唯一文件路径
       const timestamp = Date.now();
       const random = Math.random().toString(36).substring(2, 8);
-      const filePath = `recordings/${timestamp}_${random}.opus`;
+      const filePath = 'recordings/' + timestamp + '_' + random + '.opus';
 
       setStatus('Uploading to Supabase Storage...');
       log('Uploading to: ' + filePath);
 
-      // 上传到 Storage
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('voice-messages')
         .upload(filePath, audioBlob, {
@@ -145,7 +130,6 @@
       log('Upload successful. Path: ' + uploadData.path);
       setStatus('Saving record to database...');
 
-      // 将路径写入数据库
       const { error: dbError } = await supabase
         .from('voice_messages')
         .insert({
@@ -157,11 +141,10 @@
         setStatus('Database insert failed: ' + dbError.message);
         log('DB error: ' + JSON.stringify(dbError));
       } else {
-        setStatus('? Success! File uploaded and record saved.');
+        setStatus('Success! File uploaded and record saved.');
         log('DB record inserted successfully.');
       }
 
-      // 重置状态
       startBtn.disabled = false;
       audioBlob = null;
       recorder = null;
